@@ -1,31 +1,85 @@
+
 <!DOCTYPE html>
-<html>
+<html class="h-full bg-gray-50">
   <head>
-    <title><%= content_for(:title) || "Konnector" %></title>
+    <title>Konnector - School Management System</title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Konnector">
-    <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
-
-    <%= yield :head %>
-
-    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
-    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
-
-    <link rel="icon" href="/icon.png" type="image/png">
-    <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/icon.png">
-
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
-    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
-    <main class="container mx-auto mt-28 px-5 flex">
-      <%= yield %>
-    </main>
+  <body class="h-full">
+    <div class="min-h-full">
+      <!-- Navigation -->
+      <nav class="bg-white shadow-sm">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div class="flex h-16 justify-between">
+            <div class="flex">
+              <%= link_to root_path, class: "flex items-center" do %>
+                <span class="text-2xl font-bold text-indigo-600">Konnector</span>
+              <% end %>
+              
+              <% if user_signed_in? %>
+                <div class="hidden sm:ml-6 sm:flex sm:space-x-8">
+                  <%= link_to "Dashboard", root_path, class: "inline-flex items-center px-1 pt-1 text-sm font-medium #{nav_link_class(root_path)}" %>
+                  
+                  <% if current_user.admin? || current_user.school_admin? %>
+                    <%= link_to "Schools", schools_path, class: "inline-flex items-center px-1 pt-1 text-sm font-medium #{nav_link_class(schools_path)}" %>
+                    <%= link_to "Courses", courses_path, class: "inline-flex items-center px-1 pt-1 text-sm font-medium #{nav_link_class(courses_path)}" %>
+                    <%= link_to "Batches", batches_path, class: "inline-flex items-center px-1 pt-1 text-sm font-medium #{nav_link_class(batches_path)}" %>
+                    <%= link_to "Enrollments", enrollments_path, class: "inline-flex items-center px-1 pt-1 text-sm font-medium #{nav_link_class(enrollments_path)}" %>
+                  <% elsif current_user.student? %>
+                    <%= link_to "Batches", batches_path, class: "inline-flex items-center px-1 pt-1 text-sm font-medium #{nav_link_class(batches_path)}" %>
+                    <%= link_to "My Enrollments", enrollments_path, class: "inline-flex items-center px-1 pt-1 text-sm font-medium #{nav_link_class(enrollments_path)}" %>
+                  <% end %>
+                  
+                  <% if current_user.admin? %>
+                    <%= link_to "Users", admin_users_path, class: "inline-flex items-center px-1 pt-1 text-sm font-medium #{nav_link_class(admin_users_path)}" %>
+                  <% end %>
+                </div>
+              <% end %>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+              <% if user_signed_in? %>
+                <span class="text-sm text-gray-700"><%= current_user.email %></span>
+                <%= role_badge(current_user.role) %>
+                <%= button_to "Sign Out", destroy_user_session_path, method: :delete, 
+                    class: "ml-3 inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700" %>
+              <% else %>
+                <%= link_to "Sign In", new_user_session_path, 
+                    class: "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700" %>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Flash Messages -->
+      <% if notice.present? || alert.present? %>
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mt-4">
+          <% if notice.present? %>
+            <div class="rounded-md border p-4 <%= flash_class(:notice) %>">
+              <p><%= notice %></p>
+            </div>
+          <% end %>
+          <% if alert.present? %>
+            <div class="rounded-md border p-4 <%= flash_class(:alert) %>">
+              <p><%= alert %></p>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+
+      <!-- Main Content -->
+      <main class="py-10">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <%= yield %>
+        </div>
+      </main>
+    </div>
   </body>
 </html>

@@ -1,0 +1,193 @@
+<div class="space-y-6">
+  <div class="md:flex md:items-center md:justify-between">
+    <div class="min-w-0 flex-1">
+      <h2 class="text-2xl font-bold leading-7 text-gray-900 sm:truncate sm:text-3xl sm:tracking-tight">
+        Welcome back, <%= current_user.email %>
+      </h2>
+    </div>
+  </div>
+
+  <% if current_user.admin? %>
+    <!-- Admin Dashboard -->
+    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="overflow-hidden rounded-lg bg-white px-4 py-5 shadow sm:p-6">
+        <dt class="truncate text-sm font-medium text-gray-500">Total Schools</dt>
+        <dd class="mt-1 text-3xl font-semibold tracking-tight text-gray-900"><%= @schools_count %></dd>
+      </div>
+      <div class="overflow-hidden rounded-lg bg-white px-4 py-5 shadow sm:p-6">
+        <dt class="truncate text-sm font-medium text-gray-500">Total Users</dt>
+        <dd class="mt-1 text-3xl font-semibold tracking-tight text-gray-900"><%= @users_count %></dd>
+      </div>
+      <div class="overflow-hidden rounded-lg bg-white px-4 py-5 shadow sm:p-6">
+        <dt class="truncate text-sm font-medium text-gray-500">Total Courses</dt>
+        <dd class="mt-1 text-3xl font-semibold tracking-tight text-gray-900"><%= @courses_count %></dd>
+      </div>
+      <div class="overflow-hidden rounded-lg bg-white px-4 py-5 shadow sm:p-6">
+        <dt class="truncate text-sm font-medium text-gray-500">Pending Requests</dt>
+        <dd class="mt-1 text-3xl font-semibold tracking-tight text-yellow-600"><%= @pending_enrollments_count %></dd>
+      </div>
+    </div>
+
+    <div class="bg-white shadow sm:rounded-lg">
+      <div class="px-4 py-5 sm:p-6">
+        <h3 class="text-base font-semibold leading-6 text-gray-900">Recent Schools</h3>
+        <div class="mt-4 space-y-3">
+          <% @recent_schools.each do |school| %>
+            <div class="flex items-center justify-between border-b pb-3 last:border-0">
+              <div>
+                <%= link_to school.name, school_path(school), class: "text-lg font-medium text-indigo-600 hover:text-indigo-500" %>
+                <p class="text-sm text-gray-500"><%= school.contact_email %></p>
+              </div>
+              <%= link_to "View", school_path(school), class: "text-sm text-indigo-600 hover:text-indigo-500" %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+  <% elsif current_user.school_admin? %>
+    <!-- School Admin Dashboard -->
+    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="overflow-hidden rounded-lg bg-white px-4 py-5 shadow sm:p-6">
+        <dt class="truncate text-sm font-medium text-gray-500">Courses</dt>
+        <dd class="mt-1 text-3xl font-semibold tracking-tight text-gray-900"><%= @courses_count %></dd>
+        <%= link_to "Manage", courses_path, class: "mt-1 text-sm text-indigo-600 hover:text-indigo-500" %>
+      </div>
+      <div class="overflow-hidden rounded-lg bg-white px-4 py-5 shadow sm:p-6">
+        <dt class="truncate text-sm font-medium text-gray-500">Batches</dt>
+        <dd class="mt-1 text-3xl font-semibold tracking-tight text-gray-900"><%= @batches_count %></dd>
+        <%= link_to "Manage", batches_path, class: "mt-1 text-sm text-indigo-600 hover:text-indigo-500" %>
+      </div>
+      <div class="overflow-hidden rounded-lg bg-white px-4 py-5 shadow sm:p-6">
+        <dt class="truncate text-sm font-medium text-gray-500">Pending Enrollments</dt>
+        <dd class="mt-1 text-3xl font-semibold tracking-tight text-yellow-600"><%= @pending_enrollments %></dd>
+        <%= link_to "Review", enrollments_path(status: 'pending'), class: "mt-1 text-sm text-indigo-600 hover:text-indigo-500" %>
+      </div>
+      <div class="overflow-hidden rounded-lg bg-white px-4 py-5 shadow sm:p-6">
+        <dt class="truncate text-sm font-medium text-gray-500">Total Students</dt>
+        <dd class="mt-1 text-3xl font-semibold tracking-tight text-gray-900"><%= @total_students %></dd>
+      </div>
+    </div>
+
+    <div class="bg-white shadow sm:rounded-lg">
+      <div class="px-4 py-5 sm:p-6">
+        <h3 class="text-base font-semibold leading-6 text-gray-900 mb-4">Recent Enrollment Requests</h3>
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-gray-300">
+            <thead>
+              <tr>
+                <th class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900">Student</th>
+                <th class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Batch</th>
+                <th class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Status</th>
+                <th class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Date</th>
+                <th class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200">
+              <% @recent_enrollments.each do |enrollment| %>
+                <tr>
+                  <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900"><%= enrollment.student.email %></td>
+                  <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500"><%= enrollment.batch.name %></td>
+                  <td class="whitespace-nowrap px-3 py-4 text-sm"><%= status_badge(enrollment.status) %></td>
+                  <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500"><%= enrollment.request_date.strftime("%b %d, %Y") %></td>
+                  <td class="whitespace-nowrap px-3 py-4 text-sm">
+                    <% if enrollment.pending? %>
+                      <%= button_to "Approve", approve_enrollment_path(enrollment), method: :patch, 
+                          class: "text-green-600 hover:text-green-900 mr-2" %>
+                      <%= button_to "Deny", deny_enrollment_path(enrollment), method: :patch, 
+                          class: "text-red-600 hover:text-red-900" %>
+                    <% else %>
+                      <%= link_to "View", enrollment_path(enrollment), class: "text-indigo-600 hover:text-indigo-900" %>
+                    <% end %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  <% else %>
+    <!-- Student Dashboard -->
+    <div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
+      <div class="overflow-hidden rounded-lg bg-white px-4 py-5 shadow sm:p-6">
+        <dt class="truncate text-sm font-medium text-gray-500">Pending Requests</dt>
+        <dd class="mt-1 text-3xl font-semibold tracking-tight text-yellow-600"><%= @pending_count %></dd>
+      </div>
+      <div class="overflow-hidden rounded-lg bg-white px-4 py-5 shadow sm:p-6">
+        <dt class="truncate text-sm font-medium text-gray-500">Approved Enrollments</dt>
+        <dd class="mt-1 text-3xl font-semibold tracking-tight text-green-600"><%= @approved_count %></dd>
+      </div>
+      <div class="overflow-hidden rounded-lg bg-white px-4 py-5 shadow sm:p-6">
+        <dt class="truncate text-sm font-medium text-gray-500">Denied Requests</dt>
+        <dd class="mt-1 text-3xl font-semibold tracking-tight text-red-600"><%= @denied_count %></dd>
+      </div>
+    </div>
+
+    <div class="bg-white shadow sm:rounded-lg">
+      <div class="px-4 py-5 sm:p-6">
+        <h3 class="text-base font-semibold leading-6 text-gray-900 mb-4">My Enrollments</h3>
+        <div class="space-y-4">
+          <% @enrollments.each do |enrollment| %>
+            <div class="border rounded-lg p-4">
+              <div class="flex justify-between items-start">
+                <div>
+                  <h4 class="text-lg font-medium text-gray-900"><%= enrollment.batch.name %></h4>
+                  <p class="text-sm text-gray-500"><%= enrollment.batch.course.name %></p>
+                  <p class="text-xs text-gray-400">
+                    <%= enrollment.batch.start_date.strftime("%b %d") %> - 
+                    <%= enrollment.batch.end_date.strftime("%b %d, %Y") %>
+                  </p>
+                </div>
+                <%= status_badge(enrollment.status) %>
+              </div>
+              
+              <% if enrollment.approved? %>
+                <div class="mt-4">
+                  <div class="flex justify-between text-sm text-gray-600 mb-1">
+                    <span>Progress</span>
+                    <span><%= enrollment.progress || 0 %>%</span>
+                  </div>
+                  <div class="w-full bg-gray-200 rounded-full h-2.5">
+                    <div class="bg-indigo-600 h-2.5 rounded-full" style="width: <%= enrollment.progress || 0 %>%"></div>
+                  </div>
+                  <%= link_to "View Classmates", students_batch_path(enrollment.batch), 
+                      class: "mt-3 inline-flex items-center text-sm font-medium text-indigo-600 hover:text-indigo-500" %>
+                </div>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <% if @available_batches.any? %>
+      <div class="bg-white shadow sm:rounded-lg">
+        <div class="px-4 py-5 sm:p-6">
+          <h3 class="text-base font-semibold leading-6 text-gray-900 mb-4">Available Batches</h3>
+          <div class="space-y-4">
+            <% @available_batches.each do |batch| %>
+              <div class="border rounded-lg p-4">
+                <div class="flex justify-between items-start">
+                  <div>
+                    <h4 class="text-lg font-medium text-gray-900"><%= batch.name %></h4>
+                    <p class="text-sm text-gray-500"><%= batch.course.name %></p>
+                    <p class="text-xs text-gray-400 mt-1">
+                      Starts: <%= batch.start_date.strftime("%b %d, %Y") %>
+                    </p>
+                    <p class="text-xs text-gray-500 mt-1">
+                      Seats available: <%= batch.seats_available %> / <%= batch.max_students %>
+                    </p>
+                  </div>
+                  <%= button_to "Request Enrollment", batch_enrollments_path(batch), 
+                      class: "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700" %>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  <% end %>
+</div>

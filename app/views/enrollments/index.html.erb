@@ -1,0 +1,88 @@
+<div class="sm:flex sm:items-center">
+  <div class="sm:flex-auto">
+    <h1 class="text-2xl font-semibold leading-6 text-gray-900">Enrollments</h1>
+    <p class="mt-2 text-sm text-gray-700">
+      <% if current_user.student? %>
+        Your enrollment requests and status
+      <% else %>
+        Manage student enrollment requests
+      <% end %>
+    </p>
+  </div>
+</div>
+
+<div class="mt-4 flex space-x-2">
+  <%= link_to "All", enrollments_path, class: "rounded-md px-3 py-2 text-sm font-semibold #{params[:status].blank? ? 'bg-indigo-600 text-white' : 'bg-white text-gray-900 ring-1 ring-inset ring-gray-300'}" %>
+  <%= link_to "Pending", enrollments_path(status: 'pending'), class: "rounded-md px-3 py-2 text-sm font-semibold #{params[:status] == 'pending' ? 'bg-yellow-600 text-white' : 'bg-white text-gray-900 ring-1 ring-inset ring-gray-300'}" %>
+  <%= link_to "Approved", enrollments_path(status: 'approved'), class: "rounded-md px-3 py-2 text-sm font-semibold #{params[:status] == 'approved' ? 'bg-green-600 text-white' : 'bg-white text-gray-900 ring-1 ring-inset ring-gray-300'}" %>
+  <%= link_to "Denied", enrollments_path(status: 'denied'), class: "rounded-md px-3 py-2 text-sm font-semibold #{params[:status] == 'denied' ? 'bg-red-600 text-white' : 'bg-white text-gray-900 ring-1 ring-inset ring-gray-300'}" %>
+</div>
+
+<div class="mt-8 flow-root">
+  <div class="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
+    <div class="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
+      <div class="overflow-hidden shadow ring-1 ring-black ring-opacity-5 sm:rounded-lg">
+        <table class="min-w-full divide-y divide-gray-300">
+          <thead class="bg-gray-50">
+            <tr>
+              <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900">Student</th>
+              <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Batch</th>
+              <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Course</th>
+              <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Status</th>
+              <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Progress</th>
+              <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Request Date</th>
+              <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6">
+                <span class="sr-only">Actions</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-200 bg-white">
+            <% @enrollments.each do |enrollment| %>
+              <tr>
+                <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900">
+                  <%= enrollment.student.email %>
+                </td>
+                <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                  <%= link_to enrollment.batch.name, batch_path(enrollment.batch), class: "text-indigo-600 hover:text-indigo-900" %>
+                </td>
+                <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                  <%= enrollment.batch.course.name %>
+                </td>
+                <td class="whitespace-nowrap px-3 py-4 text-sm">
+                  <%= status_badge(enrollment.status) %>
+                </td>
+                <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                  <% if enrollment.approved? %>
+                    <div class="flex items-center">
+                      <div class="flex-1 mr-2">
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                          <div class="bg-indigo-600 h-2 rounded-full" style="width: <%= enrollment.progress || 0 %>%"></div>
+                        </div>
+                      </div>
+                      <span class="text-xs"><%= enrollment.progress || 0 %>%</span>
+                    </div>
+                  <% else %>
+                    -
+                  <% end %>
+                </td>
+                <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                  <%= enrollment.request_date.strftime("%b %d, %Y") %>
+                </td>
+                <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
+                  <%= link_to "View", enrollment_path(enrollment), class: "text-indigo-600 hover:text-indigo-900 mr-3" %>
+                  
+                  <% if policy(enrollment).approve? && enrollment.pending? %>
+                    <%= button_to "Approve", approve_enrollment_path(enrollment), method: :patch, 
+                        class: "text-green-600 hover:text-green-900 mr-3" %>
+                    <%= button_to "Deny", deny_enrollment_path(enrollment), method: :patch, 
+                        class: "text-red-600 hover:text-red-900" %>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

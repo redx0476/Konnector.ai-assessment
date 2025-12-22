@@ -1,0 +1,35 @@
+<div class="space-y-6">
+  <div class="sm:flex sm:items-center sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-bold leading-7 text-gray-900">Students in <%= @batch.name %></h1>
+      <p class="mt-1 text-sm text-gray-500"><%= @batch.course.name %></p>
+    </div>
+    <div class="mt-4 sm:ml-4 sm:mt-0">
+      <%= link_to "Back to Batch", batch_path(@batch), class: "inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50" %>
+    </div>
+  </div>
+
+  <div class="bg-white shadow sm:rounded-lg">
+    <ul role="list" class="divide-y divide-gray-200">
+      <% @students_with_progress.each do |data| %>
+        <li class="px-4 py-4 sm:px-6">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <p class="text-sm font-medium text-gray-900"><%= data[:student].email %></p>
+              <%= status_badge(data[:enrollment].status) %>
+            </div>
+            <div>
+              <div class="flex justify-between text-sm text-gray-600 mb-1">
+                <span>Progress</span>
+                <span><%= data[:progress] %>%</span>
+              </div>
+              <div class="w-full bg-gray-200 rounded-full h-2.5">
+                <div class="bg-indigo-600 h-2.5 rounded-full" style="width: <%= data[:progress] %>%"></div>
+              </div>
+            </div>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+</div>

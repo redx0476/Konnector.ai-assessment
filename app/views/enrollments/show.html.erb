@@ -1,0 +1,93 @@
+<div class="space-y-6">
+  <div class="sm:flex sm:items-center sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-bold leading-7 text-gray-900">Enrollment Details</h1>
+      <p class="mt-1 text-sm text-gray-500">View and manage enrollment information</p>
+    </div>
+    <div class="mt-4 flex space-x-3 sm:ml-4 sm:mt-0">
+      <%= link_to "Back", enrollments_path, class: "inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50" %>
+    </div>
+  </div>
+
+  <div class="bg-white shadow sm:rounded-lg">
+    <div class="px-4 py-5 sm:p-6">
+      <dl class="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2">
+        <div class="sm:col-span-1">
+          <dt class="text-sm font-medium text-gray-500">Student</dt>
+          <dd class="mt-1 text-sm text-gray-900"><%= @enrollment.student.email %></dd>
+        </div>
+        <div class="sm:col-span-1">
+          <dt class="text-sm font-medium text-gray-500">Status</dt>
+          <dd class="mt-1 text-sm text-gray-900"><%= status_badge(@enrollment.status) %></dd>
+        </div>
+        <div class="sm:col-span-1">
+          <dt class="text-sm font-medium text-gray-500">Batch</dt>
+          <dd class="mt-1 text-sm text-gray-900">
+            <%= link_to @enrollment.batch.name, batch_path(@enrollment.batch), class: "text-indigo-600 hover:text-indigo-500" %>
+          </dd>
+        </div>
+        <div class="sm:col-span-1">
+          <dt class="text-sm font-medium text-gray-500">Course</dt>
+          <dd class="mt-1 text-sm text-gray-900">
+            <%= link_to @enrollment.batch.course.name, course_path(@enrollment.batch.course), class: "text-indigo-600 hover:text-indigo-500" %>
+          </dd>
+        </div>
+        <div class="sm:col-span-1">
+          <dt class="text-sm font-medium text-gray-500">Request Date</dt>
+          <dd class="mt-1 text-sm text-gray-900"><%= @enrollment.request_date.strftime("%B %d, %Y at %I:%M %p") %></dd>
+        </div>
+        <% if @enrollment.approved_at.present? %>
+          <div class="sm:col-span-1">
+            <dt class="text-sm font-medium text-gray-500">Decision Date</dt>
+            <dd class="mt-1 text-sm text-gray-900"><%= @enrollment.approved_at.strftime("%B %d, %Y at %I:%M %p") %></dd>
+          </div>
+        <% end %>
+        <% if @enrollment.approved_by.present? %>
+          <div class="sm:col-span-1">
+            <dt class="text-sm font-medium text-gray-500">Decided By</dt>
+            <dd class="mt-1 text-sm text-gray-900"><%= @enrollment.approved_by.email %></dd>
+          </div>
+        <% end %>
+        <% if @enrollment.approved? %>
+          <div class="sm:col-span-2">
+            <dt class="text-sm font-medium text-gray-500">Progress</dt>
+            <dd class="mt-1">
+              <div class="flex items-center">
+                <div class="flex-1 mr-4">
+                  <div class="w-full bg-gray-200 rounded-full h-4">
+                    <div class="bg-indigo-600 h-4 rounded-full flex items-center justify-center text-xs text-white" style="width: <%= @enrollment.progress || 0 %>%">
+                      <%= @enrollment.progress || 0 %>%
+                    </div>
+                  </div>
+                </div>
+                <% if policy(@enrollment).update_progress? %>
+                  <%= form_with(url: update_progress_enrollment_path(@enrollment), method: :patch, class: "flex items-center gap-2") do |f| %>
+                    <%= f.number_field :progress, value: @enrollment.progress || 0, min: 0, max: 100, 
+                        class: "block w-20 rounded-md border-0 py-1 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm" %>
+                    <%= f.submit "Update", class: "rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 cursor-pointer" %>
+                  <% end %>
+                <% end %>
+              </div>
+            </dd>
+          </div>
+        <% end %>
+      </dl>
+    </div>
+  </div>
+
+  <% if policy(@enrollment).approve? && @enrollment.pending? %>
+    <div class="bg-white shadow sm:rounded-lg">
+      <div class="px-4 py-5 sm:p-6">
+        <h3 class="text-base font-semibold leading-6 text-gray-900 mb-4">Actions</h3>
+        <div class="flex gap-3">
+          <%= button_to "Approve Enrollment", approve_enrollment_path(@enrollment), method: :patch,
+              class: "inline-flex items-center rounded-md bg-green-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-green-500",
+              data: { confirm: "Are you sure you want to approve this enrollment?" } %>
+          <%= button_to "Deny Enrollment", deny_enrollment_path(@enrollment), method: :patch,
+              class: "inline-flex items-center rounded-md bg-red-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-500",
+              data: { confirm: "Are you sure you want to deny this enrollment?" } %>
+        </div>
+      </div>
+    </div>
+  <% end %>
+</div>

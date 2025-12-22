@@ -1,0 +1,62 @@
+<div class="space-y-6">
+  <div class="sm:flex sm:items-center sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-bold leading-7 text-gray-900"><%= @school.name %></h1>
+      <p class="mt-1 text-sm text-gray-500">School details and information</p>
+    </div>
+    <div class="mt-4 flex space-x-3 sm:ml-4 sm:mt-0">
+      <%= link_to "Back", schools_path, class: "inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50" %>
+      <% if policy(@school).update? %>
+        <%= link_to "Edit", edit_school_path(@school), class: "inline-flex items-center rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500" %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="bg-white shadow sm:rounded-lg">
+    <div class="px-4 py-5 sm:p-6">
+      <dl class="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2">
+        <div class="sm:col-span-1">
+          <dt class="text-sm font-medium text-gray-500">Name</dt>
+          <dd class="mt-1 text-sm text-gray-900"><%= @school.name %></dd>
+        </div>
+        <div class="sm:col-span-1">
+          <dt class="text-sm font-medium text-gray-500">Contact Email</dt>
+          <dd class="mt-1 text-sm text-gray-900"><%= @school.contact_email %></dd>
+        </div>
+        <div class="sm:col-span-1">
+          <dt class="text-sm font-medium text-gray-500">Contact Phone</dt>
+          <dd class="mt-1 text-sm text-gray-900"><%= @school.contact_phone %></dd>
+        </div>
+        <div class="sm:col-span-2">
+          <dt class="text-sm font-medium text-gray-500">Address</dt>
+          <dd class="mt-1 text-sm text-gray-900"><%= @school.address %></dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+
+  <div class="bg-white shadow sm:rounded-lg">
+    <div class="px-4 py-5 sm:px-6 flex justify-between items-center">
+      <h3 class="text-base font-semibold leading-6 text-gray-900">Courses (<%= @courses.count %>)</h3>
+      <% if policy(Course).create? %>
+        <%= link_to "Add Course", new_school_course_path(@school), class: "inline-flex items-center rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500" %>
+      <% end %>
+    </div>
+    <div class="border-t border-gray-200">
+      <ul role="list" class="divide-y divide-gray-200">
+        <% @courses.each do |course| %>
+          <li class="px-4 py-4 sm:px-6">
+            <div class="flex items-center justify-between">
+              <div class="min-w-0 flex-1">
+                <%= link_to course.name, course_path(course), class: "text-sm font-medium text-indigo-600 hover:text-indigo-500" %>
+                <p class="mt-1 text-sm text-gray-500"><%= course.description %></p>
+                <p class="mt-1 text-xs text-gray-400"><%= course.duration_weeks %> weeks</p>
+              </div>
+              <%= link_to "View", course_path(course), class: "ml-4 text-sm text-indigo-600 hover:text-indigo-500" %>
+            </div>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  </div>
+</div>
