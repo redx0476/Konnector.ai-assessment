@@ -69,6 +69,6 @@ group :development do
 end
 
 gem "ransack", "~> 4.4"
-gem "devise", "~> 4.9"
+gem "devise", "~> 5.0"
 gem "pundit", "~> 2.5"
 gem "pagy", "~> 43.2"
